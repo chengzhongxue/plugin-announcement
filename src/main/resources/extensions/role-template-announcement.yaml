@@ -1,0 +1,38 @@
+apiVersion: v1alpha1
+kind: "Role"
+metadata:
+  name: role-template-manage-announcement
+  labels:
+    halo.run/role-template: "true"
+  annotations:
+    rbac.authorization.halo.run/dependencies: |
+      [ "role-template-view-announcement" ]
+    rbac.authorization.halo.run/module: "公告"
+    rbac.authorization.halo.run/display-name: "公告管理"
+    rbac.authorization.halo.run/ui-permissions: |
+      ["plugin:announcement:manage"]
+rules:
+  - apiGroups: [ "announcement.kunkunyu.com" ]
+    resources: [ "announcements" ]
+    verbs: [ "create", "patch", "update", "delete", "deletecollection" ]
+
+---
+
+apiVersion: v1alpha1
+kind: "Role"
+metadata:
+  name: role-template-view-announcement
+  labels:
+    halo.run/role-template: "true"
+  annotations:
+    rbac.authorization.halo.run/module: "公告"
+    rbac.authorization.halo.run/display-name: "公告查看"
+    rbac.authorization.halo.run/ui-permissions: |
+      ["plugin:announcement:view"]
+rules:
+  - apiGroups: [ "announcement.kunkunyu.com" ]
+    resources: [ "announcements" ]
+    verbs: [ "get", "list" ]
+  - apiGroups: [ "console.api.announcement.kunkunyu.com" ]
+    resources: [ "announcements" ]
+    verbs: [ "get", "list" ]

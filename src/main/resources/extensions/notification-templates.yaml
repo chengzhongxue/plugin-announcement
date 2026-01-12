@@ -1,0 +1,71 @@
+apiVersion: notification.halo.run/v1alpha1
+kind: NotificationTemplate
+metadata:
+  name: template-announcement-message-push
+spec:
+  reasonSelector:
+    reasonType: announcement-message-push
+    language: default
+  template:
+    title: "公告通知"
+    rawBody: |
+      [(${subscriber.displayName})] 你好：
+
+        [(${site.title})]发布了新公告
+      
+        标题： [(${title})]
+      
+        类型： [(${type})]
+      
+        状态： [(${status})]
+
+        内容： [(${content})]
+
+    htmlBody: |
+      <style>
+        .footer {
+           display: none !important;
+        }
+      </style>
+      <table border="0" cellpadding="0" cellspacing="0" width="100%" 
+             style="max-width: 600px; margin: 20px auto; background-color: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
+        <tr>
+          <td style="padding: 30px;">
+            <h2 style="margin: 0 0 20px 0; font-size: 20px; color: #333333; border-bottom: 1px solid #eeeeee; padding-bottom: 15px;">
+              [(${site.title})]公告通知
+            </h2>
+            <div style="font-size: 14px; line-height: 1.6;">
+              <p style="margin: 0 0 12px 0;">
+                <strong style="color: #666666; display: inline-block; width: 50px;">标题：</strong>
+                <span style="color: #333333; font-weight: 600; font-size: 16px;" th:text="${title}"></span>
+              </p>
+              <p style="margin: 0 0 12px 0;">
+                <strong style="color: #666666; display: inline-block; width: 50px;">类型：</strong>
+                <span style="background-color: #e3f2fd; color: #0d47a1; padding: 2px 8px; border-radius: 4px; font-size: 12px;" 
+                      th:if="${type == 'system'}">系统</span>
+                <span style="background-color: #e3f2fd; color: #0d47a1; padding: 2px 8px; border-radius: 4px; font-size: 12px;" 
+                      th:if="${type == 'event'}">活动</span>
+
+                <span style="margin: 0 10px; color: #ddd;">|</span>
+
+                <strong style="color: #666666;">状态：</strong>
+                <span style="background-color: #e8f5e9; color: #1b5e20; padding: 2px 8px; border-radius: 4px; font-size: 12px;" 
+                      th:if="${status == 'info'}">通知</span>
+                <span style="background-color: #e8f5e9; color: #1b5e20; padding: 2px 8px; border-radius: 4px; font-size: 12px;" 
+                      th:if="${status == 'warning'}">警告</span>
+                <span style="background-color: #e8f5e9; color: #1b5e20; padding: 2px 8px; border-radius: 4px; font-size: 12px;" 
+                      th:if="${status == 'danger'}">紧急</span>
+              </p>
+              
+              <div style="margin-top: 20px; background-color: #f9f9f9; padding: 15px; border-radius: 6px; border: 1px solid #eeeeee;">
+                <article style="color: #444444; white-space: pre-wrap;" th:utext="${content}"></article>
+              </div>
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <td style="background-color: #fcfcfc; padding: 15px; text-align: center; font-size: 12px; color: #999999; border-top: 1px solid #eeeeee;">
+            此邮件为系统自动发送，请勿直接回复。
+          </td>
+        </tr>
+      </table>

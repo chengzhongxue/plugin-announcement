@@ -1,0 +1,105 @@
+<div class="announcement-content-area">
+    <th:block th:each="announcement : ${announcements}">
+        <article class="announcement-box">
+            <h2 class="title"><a th:href="|announcement/${announcement.metadata.name}|" th:text="${announcement.spec.title}"></a></h2>
+            <div class="announcement-date" th:text="${#dates.format(announcement.metadata.creationTimestamp,'yyyy-MM-dd')}"></div>
+            <div class="announcement-content">
+                <blockquote class="announcement-excerpt">
+                   <th:block th:utext="${announcement.spec.content}" ></th:block>
+                </blockquote>
+                <div class="announcement-read-more"><a th:href="|announcement/${announcement.metadata.name}|" class="">详情</a></div>
+            </div>
+        </article>
+    </th:block>
+    <div class="announcement-pager" th:if="${announcements.hasPrevious() || announcements.hasNext()}">
+        <div>
+            <div class="btn-group">
+
+                <th:block th:if="${announcements.page > 3}">
+                    <a class="button empty" href="/announcement">1</a>
+                    <a href="javascript:void(0)" class="empty button bordernone" th:if="${announcements.page != 4}">...</a>
+                </th:block>
+
+                <th:block th:each="index:${#numbers.sequence(announcements.page-2,announcements.page+2)}">
+                    <a class="button empty selected disabled" th:if="${announcements.page} == ${index}" th:text="${announcements.page}"></a>
+                    <a class="button empty" th:unless="${announcements.page == index}"
+                       th:if="${index > 0 && index <= announcements.totalPages}"
+                       th:href="${#strings.equals(index, '1') ? '/announcement' : '/announcement/page/'+index}"
+                       th:text="${index}"></a>
+                </th:block>
+
+                <th:block th:if="${announcements.totalPages - announcements.page > 2}">
+                    <a href="javascript:void(0)" class="empty button bordernone" th:if="${announcements.totalPages - announcements.page != 3}">...</a>
+                    <a class="button empty"
+                       th:href="${'/announcement/page/'+announcements.totalPages}"
+                       th:text="${announcements.totalPages}"></a>
+                </th:block>
+
+                <label class="pager-center">
+                    <input
+                            id="pageInput"
+                            type="text"
+                            th:value="${announcements.page}"
+                            oninput="value=value.replace(/[^0-9]/g,'')"
+                            onkeyup="if (this.value === '0') this.value = ''; if(event.key === 'Enter') jumpToPage()"
+                            onfocus="showJumpButton()"
+                            onblur="hideJumpButton()"
+                            autocomplete="off"
+                            th:attr="data-total-pages=${announcements.totalPages}">
+                    /
+                    <span id="totalPagesSpan">[[${announcements.totalPages}]] 页</span>
+                    <button id="jumpButton" class="text" onclick="jumpToPage()" type="button" style="display: none;">前往</button>
+                </label>
+            </div>
+            <div class="btn-pager">
+                <a th:href="@{${announcements.prevUrl}}" th:class="|button ${announcements.hasPrevious() ? '' : 'selected'} empty|">❮</a>
+                <a th:href="@{${announcements.nextUrl}}" th:class="|empty ${announcements.hasNext() ? '' : 'selected'} button|">❯</a>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    function showJumpButton() {
+        var span = document.getElementById('totalPagesSpan');
+        var button = document.getElementById('jumpButton');
+        if (span && button) {
+            span.style.display = 'none';
+            button.style.display = 'inline-block';
+        }
+    }
+    
+    function hideJumpButton() {
+        // 延迟隐藏，以便按钮点击事件能够触发
+        setTimeout(function() {
+            var span = document.getElementById('totalPagesSpan');
+            var button = document.getElementById('jumpButton');
+            if (span && button) {
+                span.style.display = 'inline';
+                button.style.display = 'none';
+            }
+        }, 200);
+    }
+    
+    function jumpToPage() {
+        var input = document.getElementById('pageInput');
+        var pageNumber = parseInt(input.value);
+        var totalPages = parseInt(input.getAttribute('data-total-pages'));
+        
+        // 验证输入的页码是否有效
+        if (isNaN(pageNumber) || pageNumber <= 0 || pageNumber > totalPages) {
+            alert('请输入有效的页码（1-' + totalPages + '）');
+            return;
+        }
+        
+        // 构建目标 URL
+        var targetUrl;
+        if (pageNumber === 1) {
+            targetUrl = '/announcement';
+        } else {
+            targetUrl = '/announcement/page/' + pageNumber;
+        }
+        
+        // 跳转到目标页面
+        window.location.href = targetUrl;
+    }
+</script>

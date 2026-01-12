@@ -1,0 +1,27 @@
+<div class="announcement-content-area">
+    <div class="announcement-show-more">
+        <span th:text="${title}">公告</span>
+        <span><a href="/announcement" th:text="|所有${title}|">所有公告</a></span>
+    </div>
+    <article class="announcement-article">
+        <header class="announcement-header">
+            <h1 th:text="${announcement.spec.title}"></h1>
+            <div class="announcement-meta-row">
+                <ul class="announcement-meta">
+                    <li>
+                        <span>
+                            <time th:datetime="${#dates.format(announcement.metadata.creationTimestamp,'yyyy-MM-dd HH:mm')}"
+                                  itemprop="datePublished"
+                                  class="time"
+                                  th:text="${#dates.format(announcement.metadata.creationTimestamp,'yyyy-MM-dd')}"></time>
+                        </span>
+                    </li>
+                </ul>
+            </div>
+        </header>
+        <div class="announcement-content">
+           <th:block th:utext="${announcement.spec.content}"></th:block>
+        </div>
+    </article>
+
+</div>

@@ -1,0 +1,26 @@
+apiVersion: notification.halo.run/v1alpha1
+kind: ReasonType
+metadata:
+  name: announcement-message-push
+spec:
+  displayName: "公告通知"
+  description: "公告通知用户"
+  properties:
+    - name: user
+      type: string
+      description: "用户"
+    - name: title
+      type: string
+      description: "标题"
+    - name: content
+      type: string
+      description: "内容"
+    - name: type
+      type: string
+      description: "类型"
+    - name: status
+      type: string
+      description: "状态"
+    - name: url
+      type: string
+      description: "链接"
